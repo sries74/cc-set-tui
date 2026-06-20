@@ -8,6 +8,7 @@ build:
 install: build
 	mkdir -p ~/bin
 	cp $(BINARY) ~/bin/
+	chmod +x ~/bin/$(BINARY)
 	@echo "Installed to ~/bin/$(BINARY). Make sure ~/bin is in your PATH."
 
 clean:
