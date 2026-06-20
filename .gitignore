@@ -1,0 +1,4 @@
+# Go build artifacts
+cc-set-tui
+cc-set-tui.exe
+*.exe
