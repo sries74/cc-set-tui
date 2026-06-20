@@ -39,6 +39,10 @@ func TestActivateInvalidJSON(t *testing.T) {
 	if err := symlink.Activate(src, target); err == nil {
 		t.Error("expected error for invalid JSON, got nil")
 	}
+	// Verify symlink was NOT created
+	if _, err := os.Lstat(target); !os.IsNotExist(err) {
+		t.Error("symlink should not exist after invalid JSON error")
+	}
 }
 
 func TestReadActiveNoLink(t *testing.T) {
@@ -53,8 +57,12 @@ func TestReadActive(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "my-settings.json")
 	target := filepath.Join(dir, "link.json")
-	os.WriteFile(src, []byte(`{}`), 0o644)
-	symlink.Activate(src, target)
+	if err := os.WriteFile(src, []byte(`{}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := symlink.Activate(src, target); err != nil {
+		t.Fatal(err)
+	}
 
 	got := symlink.ReadActive(target)
 	if got != "my-settings.json" {
@@ -65,7 +73,9 @@ func TestReadActive(t *testing.T) {
 func TestRemove(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "f.json")
-	os.WriteFile(path, []byte(`{}`), 0o644)
+	if err := os.WriteFile(path, []byte(`{}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
 
 	if err := symlink.Remove(path); err != nil {
 		t.Fatalf("Remove: %v", err)
