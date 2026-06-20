@@ -1,30 +1,32 @@
 package main
 
 import (
+	"embed"
 	"fmt"
 	"os"
 
-	"github.com/charmbracelet/bubbles/spinner"
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+
+	"github.com/sries74/cc-set-tui/internal/config"
+	"github.com/sries74/cc-set-tui/internal/tui"
 )
 
-// placeholder model — will be replaced in later tasks
-type model struct {
-	spinner spinner.Model
-}
-
-func (m model) Init() tea.Cmd                           { return nil }
-func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) { return m, nil }
-func (m model) View() string {
-	style := lipgloss.NewStyle().Bold(true)
-	return style.Render("cc-set-tui — scaffold placeholder")
-}
+//go:embed templates
+var templatesFS embed.FS
 
 func main() {
-	p := tea.NewProgram(model{})
+	tui.TemplatesFS = templatesFS
+
+	cfg, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error loading config: %v\n", err)
+		os.Exit(1)
+	}
+
+	app := tui.NewApp(cfg)
+	p := tea.NewProgram(app, tea.WithAltScreen())
 	if _, err := p.Run(); err != nil {
-		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		fmt.Fprintf(os.Stderr, "error running app: %v\n", err)
 		os.Exit(1)
 	}
 }
