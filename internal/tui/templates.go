@@ -193,7 +193,11 @@ func (m TemplatesModel) updateEnterName(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			name += ".json"
 		}
 		dir := userTemplatesDir()
-		os.MkdirAll(dir, 0o755)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			m.errMsg = errorStyle.Render("Cannot create templates dir: " + err.Error())
+			m.state = tStateList
+			return m, nil
+		}
 		path := filepath.Join(dir, name)
 		if err := os.WriteFile(path, []byte("{}\n"), 0o644); err != nil {
 			m.errMsg = errorStyle.Render("Create file: " + err.Error())

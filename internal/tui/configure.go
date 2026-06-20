@@ -48,9 +48,13 @@ func (m ConfigureModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "esc":
 			return m, switchTo(screenMenu)
-		case "tab", "shift+tab":
+		case "tab":
 			m.inputs[m.focused].Blur()
 			m.focused = (m.focused + 1) % 2
+			return m, m.inputs[m.focused].Focus()
+		case "shift+tab":
+			m.inputs[m.focused].Blur()
+			m.focused = (m.focused + len(m.inputs) - 1) % len(m.inputs)
 			return m, m.inputs[m.focused].Focus()
 		case "ctrl+s":
 			return m.save()

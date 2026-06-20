@@ -203,7 +203,11 @@ func (m SettingsModel) updateEnterFilename(msg tea.KeyMsg) (tea.Model, tea.Cmd) 
 			name += ".json"
 		}
 		dest := filepath.Join(m.cfg.ExpandedSettingsDir(), name)
-		os.MkdirAll(m.cfg.ExpandedSettingsDir(), 0o755)
+		if err := os.MkdirAll(m.cfg.ExpandedSettingsDir(), 0o755); err != nil {
+			m.errMsg = errorStyle.Render("Cannot create settings dir: " + err.Error())
+			m.state = sStateList
+			return m, nil
+		}
 		if err := copyTemplate(m.chosenTemplate, dest); err != nil {
 			m.errMsg = errorStyle.Render("Copy failed: " + err.Error())
 			m.state = sStateList
